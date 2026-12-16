@@ -4,9 +4,9 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A modular Python framework for Android emulator lifecycle management, ADB / UiAutomator2 UI control, single-pass XML screen detection, and parallel multi-device QA orchestration.
+A modular Python library for running Android emulators in parallel. It wraps LDPlayer CLI commands, ADB and UiAutomator2 UI control, fast single-pass XML screen detection, and isolated device/port leasing so multiple workers never step on each other.
 
-## Architecture
+## How It Fits Together
 
 ```mermaid
 flowchart LR
@@ -21,13 +21,13 @@ flowchart LR
 
 ## Modules (`emulator_core/`)
 
-| Module | Responsibility |
+| Module | What It Does |
 | --- | --- |
-| `config.py` | Typed dataclasses (`ControllerConfig`, `OrchestratorConfig`, `PopupRule`, `ScreenSignature`). |
-| `ldplayer.py` | Injection-safe `LDPlayerManager` wrapping `ldconsole` (`list`, `list2`, `launch`, `quit`, `reboot`, `copy`, `remove`) and mapping running instances to `adb devices` serials. |
-| `controller.py` | Context-managed `EmulatorController` over `uiautomator2` + `adbutils` with auto-discovery, animation disabling, FastInput IME, app lifecycle, proxy configuration, popup watchers, unified selector resolution (dict, XPath, text), gestures, and clipboard helpers. |
-| `screen_detector.py` | Declarative, single-pass XML `ScreenDetector` (`detect_screen`, `wait_for_screen`), live widget inspector (`TextView`, `Button`, `EditText`), and `capture_forensic_snapshot` with automatic secret masking. |
-| `orchestrator.py` | Thread-safe `PortAllocator`, exclusive `DeviceLease` / `DevicePool`, and `EmulatorOrchestrator` for parallel multi-device execution with retries, `on_retry` recovery hooks, and cooperative `stop_event`. |
+| `config.py` | Typed config classes (`ControllerConfig`, `OrchestratorConfig`, `PopupRule`, `ScreenSignature`). |
+| `ldplayer.py` | `LDPlayerManager` wrapping `ldconsole` (`list`, `list2`, `launch`, `quit`, `reboot`, `copy`, `remove`) without `shell=True`, and matching running instances to `adb devices` serials. |
+| `controller.py` | Context-managed `EmulatorController` over `uiautomator2` and `adbutils`. Handles auto-discovery, turning off Android animations, FastInput typing, app start/stop/clear, proxy settings, popup watchers, unified selectors (dict, XPath, text), swipes, and clipboard helpers. |
+| `screen_detector.py` | Fast `ScreenDetector` that reads one XML dump to tell which screen is open (`detect_screen`, `wait_for_screen`), lists visible `TextView`/`Button`/`EditText` items, and saves a screenshot + masked `error.log` when an unexpected screen shows up. |
+| `orchestrator.py` | Thread-safe `PortAllocator`, exclusive `DeviceLease` / `DevicePool`, and `EmulatorOrchestrator` for running tasks across multiple emulators at once with retries, `on_retry` recovery hooks, and clean `stop_event` shutdown. |
 
 ## Installation
 
@@ -37,13 +37,13 @@ cd my_emulators_engine
 pip install -e .
 ```
 
-Install Android runtime drivers when controlling live emulators (LDPlayer, MuMuPlayer, Android AVD):
+Install the Android drivers when running against live emulators (LDPlayer, MuMuPlayer, or Android AVD):
 
 ```bash
 pip install -e ".[android]"
 ```
 
-Install `pytest` for development:
+Install `pytest` for running tests:
 
 ```bash
 pip install -e ".[dev]"
@@ -84,12 +84,12 @@ print(f"Passed: {summary.succeeded}/{summary.total}")
 
 ## Offline Demo & Tests
 
-All unit tests and the offline demo use mocked ADB / UiAutomator2 handles so CI runs cleanly without a live emulator:
+All tests and the offline demo use mocked ADB and UiAutomator2 handles, so CI runs fast without needing a live emulator:
 
 ```bash
 python examples/offline_demo.py
 pytest -v
-# or using unittest:
+# or with unittest:
 python -m unittest discover -s tests -v
 ```
 
