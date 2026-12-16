@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-emulators-engine"
+version = "1.0.0"
+description = "Modular Android emulator orchestration engine with LDPlayer CLI lifecycle, ADB/UiAutomator2 control, rule-based XML screen detection, and parallel device leasing."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "Mahmoud Ashraf", email = "mahmoud.ashraf.ak@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+android = [
+  "uiautomator2>=3.0.0",
+  "adbutils>=2.0.0",
+]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["emulator_core*"]
