@@ -4,7 +4,33 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A modular Python library for running Android emulators in parallel. It wraps LDPlayer CLI commands, ADB and UiAutomator2 UI control, fast single-pass XML screen detection, and isolated device/port leasing so multiple workers never step on each other.
+A modular Python library for running Android emulators (LDPlayer, MuMuPlayer, or Android AVD) in parallel. It wraps LDPlayer CLI commands, ADB and UiAutomator2 UI control, fast single-pass XML screen detection, and isolated device/port leasing so multiple workers never step on each other.
+
+## Why I Built This
+
+When running automated mobile flows across several Android emulators at the same time, basic ADB/UiAutomator2 scripts usually break in four predictable ways:
+
+1. **Port and device collisions:** Two threads grab the same emulator serial or UiAutomator2 `systemPort` at the same time. `DevicePool` + `PortAllocator` hand out exclusive `DeviceLease` context managers so every worker gets its own device and port and returns them automatically on exit.
+2. **Slow, flaky waits:** Calling `time.sleep()` or querying 10 elements one by one over ADB is slow and unreliable. `EmulatorController` disables Android animations on connect, enables FastInput IME, and `ScreenDetector` reads a single XML dump (<100ms) to identify the current screen in memory.
+3. **Random popups and ANR dialogs:** Android `"isn't responding"` dialogs or permission prompts stall unattended runs. Background `uiautomator2` watchers dismiss them automatically using simple `PopupRule` entries.
+4. **Hard-to-debug failures:** When a run hits an unexpected screen, `ScreenDetector.capture_forensic_snapshot()` saves a screenshot and logs every visible `TextView`, `Button`, and `EditText` to `logs/error.log` while automatically masking sensitive keys (`password`, `otp`, `token`, `secret`).
+
+## Screenshots & Live Output
+
+### Parallel Device & Port Isolation
+<p align="center">
+  <img src="./assets/screenshots/03_parallel_isolation.png" alt="Parallel DeviceLease and PortAllocator Output" width="92%" />
+</p>
+
+### Forensic Snapshot on Unexpected Screens (Auto Secret Masking)
+<p align="center">
+  <img src="./assets/screenshots/02_forensic_snapshot.png" alt="Forensic Snapshot Output with Secret Masking" width="92%" />
+</p>
+
+### Offline Unit Tests & Demo (`pytest -v`)
+<p align="center">
+  <img src="./assets/screenshots/01_tests_and_demo.png" alt="Unit Tests and Offline Parallel Demo Output" width="92%" />
+</p>
 
 ## How It Fits Together
 
