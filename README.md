@@ -4,6 +4,10 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+<p align="center">
+  <img src="./assets/architecture.gif" alt="my_emulators_engine Bird's-Eye Architecture" width="100%" />
+</p>
+
 A modular Python library for running Android emulators (LDPlayer, MuMuPlayer, or Android AVD) in parallel. It wraps LDPlayer CLI commands, ADB and UiAutomator2 UI control, fast single-pass XML screen detection, and isolated device/port leasing so multiple workers never step on each other.
 
 ## Why I Built This
